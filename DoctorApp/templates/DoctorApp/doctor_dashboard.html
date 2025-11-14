@@ -1,0 +1,128 @@
+{% extends "DoctorApp/base.html" %}
+
+{% block title %}Doctor Dashboard · DocApp{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1 style="margin-top: 0;">Doctor Dashboard</h1>
+    <p style="color: #4b5563;">Welcome, Dr. {{ doctor.name }}{% if doctor.specialization %} ({{ doctor.specialization }}){% endif %}!</p>
+    <p style="color: #4b5563;">Manage your appointments below.</p>
+</div>
+
+{% if pending_appointments %}
+<div class="card" style="margin-top: 2rem; border-left: 4px solid #f59e0b;">
+    <h2 style="margin-top: 0; color: #92400e;">Pending Appointments ({{ pending_appointments.count }})</h2>
+    <ul style="list-style: none; padding: 0; margin: 0; display: grid; gap: 1rem;">
+        {% for appointment in pending_appointments %}
+            <li style="padding: 1.25rem; border: 1px solid var(--border); border-radius: 12px; background: #fffbeb;">
+                <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 0.75rem; flex-wrap: wrap; gap: 0.75rem;">
+                    <div>
+                        <div style="font-weight: 600; font-size: 1.1rem; margin-bottom: 0.25rem;">{{ appointment.full_name }}</div>
+                        <div style="color: #4b5563;">{{ appointment.email }}</div>
+                    </div>
+                    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                        <form method="post" action="{% url 'accept_appointment' appointment.id %}" style="display: inline;">
+                            {% csrf_token %}
+                            <button type="submit" style="background: #10b981; color: white; padding: 0.5rem 1rem; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.9rem;">
+                                Accept
+                            </button>
+                        </form>
+                        <form method="post" action="{% url 'reject_appointment' appointment.id %}" style="display: inline;">
+                            {% csrf_token %}
+                            <button type="submit" style="background: #ef4444; color: white; padding: 0.5rem 1rem; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.9rem;">
+                                Reject
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                <div style="color: #1f2937; margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid rgba(229, 231, 235, 0.8);">
+                    <div style="font-weight: 600; margin-bottom: 0.35rem;">Appointment Details</div>
+                    <div style="color: #4b5563;">Date: {{ appointment.appointment_date }}</div>
+                    <div style="color: #4b5563;">Time: {{ appointment.appointment_time|time:"g:i A" }}</div>
+                    {% if appointment.symptoms %}
+                        <div style="color: #4b5563; margin-top: 0.5rem;">
+                            <strong>Symptoms/Notes:</strong> {{ appointment.symptoms }}
+                        </div>
+                    {% endif %}
+                </div>
+                <div style="color: #9ca3af; margin-top: 0.75rem; font-size: 0.85rem;">
+                    Requested on {{ appointment.created_at|date:"M j, Y g:i A" }}
+                </div>
+            </li>
+        {% endfor %}
+    </ul>
+</div>
+{% endif %}
+
+{% if accepted_appointments %}
+<div class="card" style="margin-top: 2rem; border-left: 4px solid #10b981;">
+    <h2 style="margin-top: 0; color: #065f46;">Accepted Appointments ({{ accepted_appointments.count }})</h2>
+    <ul style="list-style: none; padding: 0; margin: 0; display: grid; gap: 1rem;">
+        {% for appointment in accepted_appointments %}
+            <li style="padding: 1.25rem; border: 1px solid var(--border); border-radius: 12px; background: #f0fdf4;">
+                <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 0.75rem;">
+                    <div>
+                        <div style="font-weight: 600; font-size: 1.1rem; margin-bottom: 0.25rem;">{{ appointment.full_name }}</div>
+                        <div style="color: #4b5563;">{{ appointment.email }}</div>
+                    </div>
+                    <span style="background: #d1fae5; color: #065f46; padding: 0.25rem 0.75rem; border-radius: 999px; font-size: 0.85rem; font-weight: 600;">Accepted</span>
+                </div>
+                <div style="color: #1f2937; margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid rgba(229, 231, 235, 0.8);">
+                    <div style="font-weight: 600; margin-bottom: 0.35rem;">Appointment Details</div>
+                    <div style="color: #4b5563;">Date: {{ appointment.appointment_date }}</div>
+                    <div style="color: #4b5563;">Time: {{ appointment.appointment_time|time:"g:i A" }}</div>
+                    {% if appointment.symptoms %}
+                        <div style="color: #4b5563; margin-top: 0.5rem;">
+                            <strong>Symptoms/Notes:</strong> {{ appointment.symptoms }}
+                        </div>
+                    {% endif %}
+                </div>
+                <div style="color: #9ca3af; margin-top: 0.75rem; font-size: 0.85rem;">
+                    Requested on {{ appointment.created_at|date:"M j, Y g:i A" }}
+                </div>
+            </li>
+        {% endfor %}
+    </ul>
+</div>
+{% endif %}
+
+{% if rejected_appointments %}
+<div class="card" style="margin-top: 2rem; border-left: 4px solid #ef4444;">
+    <h2 style="margin-top: 0; color: #991b1b;">Rejected Appointments ({{ rejected_appointments.count }})</h2>
+    <ul style="list-style: none; padding: 0; margin: 0; display: grid; gap: 1rem;">
+        {% for appointment in rejected_appointments %}
+            <li style="padding: 1.25rem; border: 1px solid var(--border); border-radius: 12px; background: #fef2f2;">
+                <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 0.75rem;">
+                    <div>
+                        <div style="font-weight: 600; font-size: 1.1rem; margin-bottom: 0.25rem;">{{ appointment.full_name }}</div>
+                        <div style="color: #4b5563;">{{ appointment.email }}</div>
+                    </div>
+                    <span style="background: #fee2e2; color: #991b1b; padding: 0.25rem 0.75rem; border-radius: 999px; font-size: 0.85rem; font-weight: 600;">Rejected</span>
+                </div>
+                <div style="color: #1f2937; margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid rgba(229, 231, 235, 0.8);">
+                    <div style="font-weight: 600; margin-bottom: 0.35rem;">Appointment Details</div>
+                    <div style="color: #4b5563;">Date: {{ appointment.appointment_date }}</div>
+                    <div style="color: #4b5563;">Time: {{ appointment.appointment_time|time:"g:i A" }}</div>
+                    {% if appointment.symptoms %}
+                        <div style="color: #4b5563; margin-top: 0.5rem;">
+                            <strong>Symptoms/Notes:</strong> {{ appointment.symptoms }}
+                        </div>
+                    {% endif %}
+                </div>
+                <div style="color: #9ca3af; margin-top: 0.75rem; font-size: 0.85rem;">
+                    Requested on {{ appointment.created_at|date:"M j, Y g:i A" }}
+                </div>
+            </li>
+        {% endfor %}
+    </ul>
+</div>
+{% endif %}
+
+{% if not pending_appointments and not accepted_appointments and not rejected_appointments %}
+<div class="card" style="margin-top: 2rem; text-align: center;">
+    <p style="color: #4b5563; font-size: 1.1rem;">You don't have any appointments yet.</p>
+    <p style="color: #6b7280; margin-top: 0.5rem;">Appointments will appear here once patients book with you.</p>
+</div>
+{% endif %}
+{% endblock %}
+

@@ -1,0 +1,70 @@
+{% extends "DoctorApp/base.html" %}
+
+{% block title %}Appointments · DocApp{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1 style="margin-top: 0;">Book an appointment</h1>
+    {% if form %}
+        <p style="color: #4b5563;">Complete the form below to schedule your visit.</p>
+        <form method="post" style="display: grid; gap: 1rem; margin-top: 1.5rem;">
+            {% csrf_token %}
+            {% for error in form.non_field_errors %}
+                <div style="color: #dc2626; font-size: 0.95rem;">{{ error }}</div>
+            {% endfor %}
+            {% for field in form %}
+                <div>
+                    <label style="display: block; font-weight: 600; margin-bottom: 0.35rem;">
+                        {{ field.label }}
+                    </label>
+                    {{ field }}
+                    {% if field.help_text %}
+                        <small style="color: #6b7280;">{{ field.help_text }}</small>
+                    {% endif %}
+                    {% for error in field.errors %}
+                        <div style="color: #dc2626; margin-top: 0.25rem; font-size: 0.9rem;">{{ error }}</div>
+                    {% endfor %}
+                </div>
+            {% endfor %}
+            <button type="submit" style="background: var(--primary); color: white; padding: 0.75rem 1.25rem; border: none; border-radius: 10px; font-size: 1rem; cursor: pointer;">
+                Book appointment
+            </button>
+        </form>
+    {% else %}
+        <p style="color: #4b5563;">
+            No doctors are available for booking right now. Please contact the admin team so they can add doctors, then check back later.
+        </p>
+    {% endif %}
+</div>
+
+<div class="card" style="margin-top: 2rem;">
+    <h2 style="margin-top: 0;">Your appointments</h2>
+    {% if appointments %}
+        <ul style="list-style: none; padding: 0; margin: 0; display: grid; gap: 1rem;">
+            {% for appointment in appointments %}
+                <li style="padding: 1rem; border: 1px solid var(--border); border-radius: 12px;">
+                    <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 0.5rem;">
+                        <div style="font-weight: 600;">{{ appointment.doctor }}</div>
+                        {% if appointment.status == 'pending' %}
+                            <span style="background: #fef3c7; color: #92400e; padding: 0.25rem 0.75rem; border-radius: 999px; font-size: 0.85rem; font-weight: 600;">Pending</span>
+                        {% elif appointment.status == 'accepted' %}
+                            <span style="background: #d1fae5; color: #065f46; padding: 0.25rem 0.75rem; border-radius: 999px; font-size: 0.85rem; font-weight: 600;">Accepted</span>
+                        {% elif appointment.status == 'rejected' %}
+                            <span style="background: #fee2e2; color: #991b1b; padding: 0.25rem 0.75rem; border-radius: 999px; font-size: 0.85rem; font-weight: 600;">Rejected</span>
+                        {% endif %}
+                    </div>
+                    <div style="color: #4b5563;">{{ appointment.appointment_date }} · {{ appointment.appointment_time|time:"H:i" }}</div>
+                    <div style="color: #4b5563; margin-top: 0.25rem;">Patient: {{ appointment.full_name }}</div>
+                    {% if appointment.symptoms %}
+                        <div style="color: #6b7280; margin-top: 0.25rem;">Notes: {{ appointment.symptoms }}</div>
+                    {% endif %}
+                    <div style="color: #9ca3af; margin-top: 0.25rem; font-size: 0.85rem;">Booked on {{ appointment.created_at|date:"M j, Y H:i" }}</div>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p style="color: #4b5563;">You haven’t booked any appointments yet.</p>
+    {% endif %}
+</div>
+{% endblock %}
+

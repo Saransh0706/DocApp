@@ -1,0 +1,99 @@
+{% extends "DoctorApp/base.html" %}
+
+{% block title %}Welcome · DocApp{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div>
+        <p style="letter-spacing: 0.05em; text-transform: uppercase; color: rgba(37, 99, 235, 0.9); font-weight: 700; margin: 0;">
+            Smarter Scheduling for Busy Clinics
+        </p>
+        <h1>Book doctor appointments without phone calls or waiting rooms.</h1>
+        <p>
+            DocApp centralises your patient experience so you can focus on staying healthy.
+            Register in seconds, see real-time availability, and keep every upcoming visit organised.
+        </p>
+    </div>
+    <div class="hero-actions">
+        {% if user.is_authenticated %}
+            <a class="btn-primary" href="{% url 'appointments' %}">Manage Appointments →</a>
+            <a class="btn-secondary" href="{% url 'landing' %}#how-it-works">How it works</a>
+        {% else %}
+            <a class="btn-primary" href="{% url 'signup' %}">Create Free Account</a>
+            <a class="btn-secondary" href="{% url 'login' %}">Log In</a>
+        {% endif %}
+    </div>
+</section>
+
+<section class="grid two" style="margin-top: 2.5rem;">
+    <article class="feature-card">
+        <h3>Live Availability</h3>
+        <p>See who’s on duty and reserve a slot instantly. Our scheduling engine prevents double-booked doctors so every visit starts on time.</p>
+    </article>
+    <article class="feature-card">
+        <h3>Patient-Friendly</h3>
+        <p>Track upcoming visits, leave notes for your doctor, and manage everything without calling the receptionist.</p>
+    </article>
+</section>
+
+<section id="how-it-works" class="steps" style="margin-top: 3rem;">
+    <h2 class="section-title" style="margin-top: 0;">How DocApp works</h2>
+    <div class="grid" style="gap: 1.5rem;">
+        <div class="step">
+            <div class="step-number">1</div>
+            <div>
+                <h3 style="margin: 0;">Create your secure account</h3>
+                <p style="margin: 0.35rem 0 0; color: #4b5563;">Sign up in under a minute and access your personal dashboard instantly.</p>
+            </div>
+        </div>
+        <div class="step">
+            <div class="step-number">2</div>
+            <div>
+                <h3 style="margin: 0;">Choose your doctor</h3>
+                <p style="margin: 0.35rem 0 0; color: #4b5563;">Pick from the clinic’s roster—availability is created and managed by your care team.</p>
+            </div>
+        </div>
+        <div class="step">
+            <div class="step-number">3</div>
+            <div>
+                <h3 style="margin: 0;">Book a perfect slot</h3>
+                <p style="margin: 0.35rem 0 0; color: #4b5563;">Reserve a 30-minute window that fits your calendar. We’ll confirm instantly and keep track for you.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% if user.is_authenticated and upcoming_appointments %}
+    <section style="margin-top: 3rem;">
+        <div class="card">
+            <h2 style="margin-top: 0;">Upcoming appointments</h2>
+            <p style="color: #4b5563;">You’re set for your next visits. Need to reschedule? Contact the clinic and we’ll keep things synced.</p>
+            <ul style="list-style: none; padding: 0; margin: 2rem 0 0; display: grid; gap: 1.25rem;">
+                {% for appointment in upcoming_appointments %}
+                    <li style="padding: 1.25rem; border: 1px solid var(--border); border-radius: 14px; display: grid; gap: 0.35rem;">
+                        <div style="font-weight: 600; font-size: 1.1rem;">{{ appointment.doctor }}</div>
+                        <div style="color: #1f2937;">{{ appointment.appointment_date }} · {{ appointment.appointment_time|time:"g:i A" }}</div>
+                        <div style="color: #6b7280;">{{ appointment.symptoms|default:"No notes added yet." }}</div>
+                    </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </section>
+{% endif %}
+
+<section class="card" style="margin-top: 3rem; text-align: center;">
+    <h2 style="margin-top: 0;">Ready to experience calmer clinic days?</h2>
+    <p style="color: #4b5563; max-width: 620px; margin: 0 auto 1.5rem;">
+        DocApp helps patients and care teams stay coordinated. No confusing spreadsheets, no double bookings—just clean schedules.
+    </p>
+    {% if user.is_authenticated %}
+        <a class="btn-primary" href="{% url 'appointments' %}">Book your next visit</a>
+    {% else %}
+        <div class="hero-actions" style="justify-content: center;">
+            <a class="btn-primary" href="{% url 'signup' %}">Start in one minute</a>
+            <a class="btn-secondary" href="{% url 'login' %}">I already have an account</a>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}
+
